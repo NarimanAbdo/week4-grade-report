@@ -10,6 +10,26 @@ def read_rows(path):
         return list(csv.DictReader(f))
 
 
+def parse_marks(row):
+    """Return (marks, missing_count). Raise ValueError for an invalid mark."""
+    marks, missing = [], 0
+    for col in MARK_COLUMNS:
+        raw = row[col].strip()
+        if raw == "":
+            missing += 1
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            raise ValueError(f"invalid mark '{raw}' in {col}") from None
+        if not 0 <= value <= 100:
+            raise ValueError(f"invalid mark '{raw}' in {col}")
+        marks.append(value)
+    if not marks:
+        raise ValueError("all marks are missing")
+    return marks, missing
+
+
 def average(marks):
     return sum(marks) / len(marks)
 
@@ -27,10 +47,20 @@ def letter_grade(avg):
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else "marks.csv"
-    for row in read_rows(path):
-        marks = [float(row[col]) for col in MARK_COLUMNS]
+    rows = read_rows(path)
+    if not rows:
+        print("No student records found.")
+        return
+    for row in rows:
+        label = f"{row['student_id']}  {row['name']:<17}"
+        try:
+            marks, missing = parse_marks(row)
+        except ValueError as err:
+            print(f"{label}  ERROR: {err}")
+            continue
         avg = average(marks)
-        print(f"{row['student_id']}  {row['name']:<17}  avg {avg:6.2f}  grade {letter_grade(avg)}")
+        note = f"  ({missing} missing)" if missing else ""
+        print(f"{label}  avg {avg:6.2f}  grade {letter_grade(avg)}{note}")
 
 
 if __name__ == "__main__":
