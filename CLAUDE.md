@@ -1,0 +1,5 @@
+- Target Python 3.11; use the standard library only (no pip installs, no pandas).
+- Run the script with: `python grades.py marks.csv`
+- Keep `grades.py` under 100 lines; follow SPEC.md exactly for output, grade bands and edge cases.
+- Ask the user before changing SPEC.md, and say which line and why.
+- Data must stay synthetic: never add real student records, keys or passwords.
