@@ -6,7 +6,8 @@ MARK_COLUMNS = ["quiz", "midterm", "assignment", "final"]
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as f:
+    # utf-8-sig strips the BOM that Excel adds, otherwise the first header is '﻿student_id'.
+    with open(path, newline="", encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
 
 
@@ -14,6 +15,8 @@ def parse_marks(row):
     """Return (marks, missing_count). Raise ValueError for an invalid mark."""
     marks, missing = [], 0
     for col in MARK_COLUMNS:
+        if row.get(col) is None:  # DictReader gives None when a row has too few cells
+            raise ValueError(f"row is too short, no '{col}' column")
         raw = row[col].strip()
         if raw == "":
             missing += 1
